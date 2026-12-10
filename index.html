@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo Alta Fidelidade • Delivery Próprio G-13 (CEUB)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #0b0f17 0%, #0f141e 48%, #182032 100%);
+    }
+    /* Identidade visual unificada com degradês coral -> âmbar quente */
+    .brand-gradient {
+      background: linear-gradient(135deg, #ff5e3a 0%, #ff824c 55%, #ff9966 100%);
+    }
+    .brand-gradient-hover:hover {
+      background: linear-gradient(135deg, #f24d29 0%, #ff7338 55%, #ff8c52 100%);
+    }
+    .brand-text-gradient {
+      background: linear-gradient(135deg, #ff5e3a 0%, #ff9966 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .surface-dark-gradient {
+      background: linear-gradient(165deg, rgba(24, 32, 50, 0.88) 0%, rgba(15, 20, 30, 0.94) 100%);
+    }
+    .surface-light-gradient {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .gps-pulse {
+      animation: pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-between py-4 px-3 sm:px-6">
+
+  <!-- Top Header & Role Switcher -->
+  <header class="w-full max-w-5xl flex flex-col lg:flex-row items-center justify-between gap-3 mb-4 surface-dark-gradient border border-slate-800/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-2xl">
+    <div class="flex items-center gap-3 text-center lg:text-left">
+      <div class="w-10 h-10 rounded-xl brand-gradient flex items-center justify-center shadow-lg shadow-[#ff5e3a]/25 shrink-0">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 0-9 3.58-9 8 0 1.95.78 3.74 2.08 5.14L4 21l4.98-1.35c.96.23 1.97.35 3.02.35 4.97 0 9-3.58 9-8s-4.03-8-9-8z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 11.5h7M10 8.5h4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center justify-center lg:justify-start gap-2 flex-wrap">
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">SaborLocal Delivery • Protótipo G-13</h1>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ff5e3a]/15 text-[#ff9966] border border-[#ff5e3a]/30">CEUB • Eng. Requisitos</span>
+        </div>
+        <p class="text-xs text-slate-400">Paleta unificada e fluxo sincronizado entre Cliente, Restaurante e Entregador</p>
+      </div>
+    </div>
+
+    <!-- Role Switcher Tabs (Paleta única coral-âmbar) -->
+    <nav aria-label="Alternador de Perfis" class="flex items-center bg-[#0b0f17]/90 p-1.5 rounded-xl border border-slate-800 w-full sm:w-auto justify-center gap-1">
+      <button id="role-btn-cliente" onclick="switchRole('cliente')" class="role-tab flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all brand-gradient text-white shadow-md">
+        <span>📱</span>
+        <span>Cliente</span>
+      </button>
+      <button id="role-btn-restaurante" onclick="switchRole('restaurante')" class="role-tab flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800/70 relative">
+        <span>🍳</span>
+        <span>Restaurante</span>
+        <span id="badge-rest-alert" class="hidden w-2 h-2 rounded-full bg-[#ff9966] animate-ping"></span>
+      </button>
+      <button id="role-btn-entregador" onclick="switchRole('entregador')" class="role-tab flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800/70 relative">
+        <span>🛵</span>
+        <span>Entregador</span>
+        <span id="badge-ent-alert" class="hidden w-2 h-2 rounded-full bg-[#ff9966] animate-ping"></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace: Smartphone Frame + Live Requirements Inspector -->
+  <main class="w-full max-w-5xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 my-auto">
+
+    <!-- Left/Center: Smartphone Mockup -->
+    <div class="relative mx-auto shrink-0">
+      <div class="w-[360px] sm:w-[390px] h-[750px] bg-[#090d14] rounded-[46px] p-[11px] shadow-[0_28px_75px_-15px_rgba(0,0,0,0.9)] border-[2px] border-slate-700/70 relative flex flex-col">
+        <!-- Side Hardware Buttons -->
+        <div class="hidden sm:block absolute -left-[4px] top-28 w-[3px] h-9 bg-slate-700 rounded-l"></div>
+        <div class="hidden sm:block absolute -left-[4px] top-40 w-[3px] h-14 bg-slate-700 rounded-l"></div>
+        <div class="hidden sm:block absolute -right-[4px] top-36 w-[3px] h-16 bg-slate-700 rounded-r"></div>
+
+        <!-- Inner Screen -->
+        <div class="w-full h-full surface-light-gradient text-slate-900 rounded-[36px] overflow-hidden flex flex-col relative">
+
+          <!-- iOS/Android Status Bar & Dynamic Notch -->
+          <div class="bg-white/95 backdrop-blur px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-800 shrink-0 select-none z-20">
+            <span>19:42</span>
+            <div class="w-24 h-5 bg-slate-950 rounded-full flex items-center justify-end px-2">
+              <div class="w-2 h-2 rounded-full bg-slate-800 border border-slate-700"></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px]">5G</span>
+              <div class="w-5 h-2.5 border border-slate-800 rounded-[3px] p-[1px] flex items-center">
+                <div class="w-full h-full brand-gradient rounded-[1px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Toast Notification Banner inside Phone -->
+          <div id="phone-toast" class="hidden absolute top-11 left-3 right-3 z-50 bg-[#0f141e] text-white text-xs px-3.5 py-2.5 rounded-2xl shadow-xl border border-[#ff5e3a]/40 flex items-center gap-2 animate-fade-up">
+            <span id="phone-toast-icon" class="text-base">✅</span>
+            <span id="phone-toast-msg" class="font-medium leading-snug">Ação realizada!</span>
+          </div>
+
+          <!-- Dynamic Screen Content -->
+          <div id="phone-screen" class="flex-1 overflow-y-auto phone-scroll flex flex-col">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Bottom Navigation Bar (Only for Cliente when logged in) -->
+          <div id="cliente-bottom-nav" class="hidden bg-white border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around shrink-0 z-20">
+            <button onclick="setClienteTab('home')" id="nav-cli-home" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[#ff5e3a] font-semibold text-[11px]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <span>Início</span>
+            </button>
+            <button onclick="setClienteTab('cart')" id="nav-cli-cart" class="relative flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-500 font-medium text-[11px]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <span>Carrinho</span>
+              <span id="cart-count-pill" class="hidden absolute top-0.5 right-2 min-w-[17px] h-[17px] px-1 rounded-full brand-gradient text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button onclick="setClienteTab('tracking')" id="nav-cli-tracking" class="relative flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-500 font-medium text-[11px]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Pedido</span>
+              <span id="tracking-dot" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-[#ff5e3a]"></span>
+            </button>
+            <button onclick="setClienteTab('points')" id="nav-cli-points" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-500 font-medium text-[11px]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Pontos</span>
+            </button>
+          </div>
+
+          <!-- Home Indicator Bar -->
+          <div class="bg-white pb-2 pt-1 flex justify-center shrink-0">
+            <div class="w-28 h-1 bg-slate-900/80 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Live Traceability & Active Requirements Card -->
+    <aside class="w-full lg:w-[440px] surface-dark-gradient border border-slate-800/90 rounded-3xl p-5 shadow-2xl backdrop-blur-md flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#ff9966]">Rastreabilidade em Tempo Real</span>
+          <h2 id="inspector-title" class="text-base font-bold text-white mt-0.5">Autenticação: Entrar ou Criar Conta</h2>
+        </div>
+        <button onclick="resetDemoState()" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#0b0f17] hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition">
+          ↺ Resetar Demo
+        </button>
+      </div>
+
+      <!-- Active RF, RNF & RN Badges -->
+      <div>
+        <p class="text-xs font-semibold text-slate-400 mb-2">Artefatos Rastreados nesta Tela (RF • RNF • RN):</p>
+        <div id="active-badges-container" class="flex flex-wrap gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Detailed Explanation of Current Screen Rules -->
+      <div id="inspector-details" class="bg-[#0b0f17]/85 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-2 leading-relaxed">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Live Order Sync Status Bar -->
+      <div class="bg-[#0b0f17]/90 border border-slate-800 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-200">Estado Global do Pedido Atual</span>
+          <span id="global-order-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Nenhum pedido ativo</span>
+        </div>
+        <p id="global-order-hint" class="text-[11px] text-slate-400 leading-relaxed">
+          Entre ou crie uma conta na tela do aplicativo e simule o ciclo completo entre Cliente, Restaurante e Entregador.
+        </p>
+      </div>
+
+      <!-- Quick Scenario Shortcuts for Seminar Presentation -->
+      <div class="pt-1">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Atalhos Rápidos para Apresentação:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickDemoOrder()" class="text-left p-2.5 rounded-xl bg-gradient-to-br from-[#ff5e3a]/15 to-[#ff9966]/10 hover:from-[#ff5e3a]/25 hover:to-[#ff9966]/20 border border-[#ff5e3a]/35 text-xs text-slate-100 transition">
+            <div class="font-bold text-[#ff9966]">⚡ Pedido com Pontos</div>
+            <div class="text-[10px] text-slate-300/80">Entra e cria pedido com desconto</div>
+          </button>
+          <button onclick="logoutToAuth()" class="text-left p-2.5 rounded-xl bg-[#0b0f17] hover:bg-slate-800/80 border border-slate-700/80 text-xs text-slate-200 transition">
+            <div class="font-bold text-white">🔐 Tela Login / Cadastro</div>
+            <div class="text-[10px] text-slate-400">Voltar para abas de autenticação</div>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <footer class="mt-4 text-center text-[11px] text-slate-500">
+    Grupo 13 (João Pedro Fialho Campos &amp; Daniel Amorim Carvalho) • Engenharia de Requisitos • CEUB 2026
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL INTEGRADO COM DADOS FICTÍCIOS REALISTAS (BRASÍLIA - DF)
+    // =========================================================================
+    const INITIAL_STATE_TEMPLATE = {
+      isAuthenticated: false,
+      authTab: 'login', // 'login' | 'signup'
+      loginSelectedRole: 'cliente', // 'cliente' | 'restaurante' | 'entregador'
+      role: 'cliente', // 'cliente' | 'restaurante' | 'entregador'
+      clienteTab: 'home', // 'home' | 'menu' | 'cart' | 'tracking' | 'points'
+      selectedRestaurantId: 1,
+      searchQuery: '',
+      cliente: {
+        nome: 'Lucas Mendes Ferreira',
+        email: 'lucas.ferreira@email.com',
+        telefone: '(61) 99842-3109',
+        endereco: 'SQN 308, Bloco D, Apto 204 - Asa Norte, Brasília - DF',
+        enderecosDisponiveis: [
+          'SQN 308, Bloco D, Apto 204 - Asa Norte, Brasília - DF',
+          'CLN 205, Bloco B, Sala 102 - Asa Norte, Brasília - DF',
+          'SEPN 707/907, Campus UniCEUB - Asa Norte, Brasília - DF'
+        ],
+        pontos: 420,
+        historicoPontos: [
+          { id: 1042, desc: 'Pedido #1042 concluído (Braseiro do Cerrado)', valor: '+45 pts', tipo: 'credito', data: 'Ontem • 20:15' },
+          { id: 1038, desc: 'Pedido #1038 concluído (Cantina Nonna Bella)', valor: '+60 pts', tipo: 'credito', data: '07/12 • 19:40' },
+          { id: 1029, desc: 'Bônus de cadastro SaborLocal Brasília', valor: '+315 pts', tipo: 'credito', data: '01/12 • 14:10' }
+        ],
+        historicoPedidos: [
+          { id: 1042, restaurante: 'Braseiro do Cerrado Burger & Grill', itensResumo: '1x Smash Duplo Cerrado Bacon, 1x Refrigerante Lata', total: 47.30, status: 'Concluído', pontos: 45, data: 'Ontem' },
+          { id: 1038, restaurante: 'Cantina Nonna Bella — Massas Artesanais', itensResumo: '1x Fettuccine Alfredo com Escalope', total: 49.80, status: 'Concluído', pontos: 60, data: '07/12' }
+        ]
+      },
+      entregador: {
+        nome: 'Rafael Souza Oliveira',
+        veiculo: 'Moto Honda CG 160 Titan',
+        placa: 'BRA-4E19',
+        nota: '4.95',
+        entregasHoje: 11
+      },
+      restaurants: [
+        {
+          id: 1,
+          nome: 'Braseiro do Cerrado Burger & Grill',
+          cnpj: '42.819.304/0001-55',
+          categoria: 'Hambúrgueres & Grill',
+          tempo: '25–35 min',
+          taxaEntrega: 5.90,
+          nota: '4.9',
+          aberto: true,
+          horarioInfo: 'Aberto até 23:30',
+          emoji: '🍔',
+          itens: [
+            { id: 101, nome: 'Smash Duplo Cerrado Bacon', desc: 'Dois blends 140g, cheddar maturado, bacon crocante e maionese defumada no brioche.', preco: 34.90, disponivel: true, emoji: '🍔' },
+            { id: 102, nome: 'Costela BBQ na Brasa (400g)', desc: 'Costela bovina assada lentamente, batata rústica e molho barbecue artesanal.', preco: 54.00, disponivel: true, emoji: '🥩' },
+            { id: 103, nome: 'Batata Rústica com Páprica e Alecrim', desc: 'Porção individual crocante temperada com páprica defumada e alecrim fresco.', preco: 18.50, disponivel: true, emoji: '🍟' },
+            { id: 104, nome: 'Refrigerante Lata 350ml (Zero / Normal)', desc: 'Lata gelada 350ml acompanhada de copo com gelo e limão.', preco: 6.50, disponivel: true, emoji: '🥤' }
+          ]
+        },
+        {
+          id: 2,
+          nome: 'Cantina Nonna Bella — Massas Artesanais',
+          cnpj: '38.512.908/0001-12',
+          categoria: 'Massas Artesanais',
+          tempo: '30–45 min',
+          taxaEntrega: 6.90,
+          nota: '4.8',
+          aberto: true,
+          horarioInfo: 'Aberto até 23:00',
+          emoji: '🍝',
+          itens: [
+            { id: 201, nome: 'Fettuccine Alfredo com Escalope', desc: 'Massa fresca artesanal ao molho cremoso de parmesão e escalope grelhado.', preco: 42.90, disponivel: true, emoji: '🍝' },
+            { id: 202, nome: 'Lasanha Bolonhesa da Nonna', desc: 'Camadas de massa fresca, ragu bovino cozido por 4h e bechamel gratinado.', preco: 39.90, disponivel: true, emoji: '🍲' },
+            { id: 203, nome: 'Tiramisù Clássico', desc: 'Sobremesa italiana tradicional com mascarpone e café espresso (Esgotado hoje).', preco: 19.90, disponivel: false, emoji: '🍰' }
+          ]
+        },
+        {
+          id: 3,
+          nome: 'Sakura Sushi & Temakeria',
+          cnpj: '51.094.221/0001-88',
+          categoria: 'Japonesa',
+          tempo: '35–50 min',
+          taxaEntrega: 7.50,
+          nota: '4.7',
+          aberto: false,
+          horarioInfo: 'Abre às 18:00',
+          emoji: '🍣',
+          itens: [
+            { id: 301, nome: 'Combinado Salmão 24 Peças', desc: 'Sashimis, niguiris e uramakis frescos preparados na hora.', preco: 68.90, disponivel: true, emoji: '🍣' }
+          ]
+        }
+      ],
+      cart: [],
+      redeemPointsSelected: false,
+      nextOrderNumber: 1048,
+      // Pedido ativo inicial no Painel do Restaurante (#1047 de Camila Rocha)
+      activeOrder: {
+        id: 1047,
+        restaurantId: 1,
+        restaurantName: 'Braseiro do Cerrado Burger & Grill',
+        clienteNome: 'Camila Rocha',
+        endereco: 'SQN 308, Bloco H, Apto 105 - Asa Norte, Brasília - DF',
+        origemRota: 'CLN 308 Bloco B (Braseiro do Cerrado)',
+        destinoRota: 'SQN 308 Bloco H (Asa Norte)',
+        itens: [
+          { restaurantId: 1, restaurantName: 'Braseiro do Cerrado Burger & Grill', itemId: 101, nome: 'Smash Duplo Cerrado Bacon', preco: 34.90, qtd: 2 }
+        ],
+        subtotal: 69.80,
+        taxaEntrega: 5.90,
+        desconto: 0,
+        total: 69.80,
+        status: 'Pendente',
+        pontosGerados: 70,
+        pontosCreditados: false,
+        gpsProgress: 0,
+        coordenadas: '-15.7582, -47.8894',
+        distanciaKm: '2,4 km',
+        etaMinutos: 12,
+        hora: '19:40'
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(INITIAL_STATE_TEMPLATE));
+
+    const STATUS_STEPS = ['Pendente', 'Em Preparo', 'Pronto', 'Saiu para Entrega', 'Entregue'];
+
+    // =========================================================================
+    // UTILITÁRIOS DE UI & NAVEGAÇÃO
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const el = document.getElementById('phone-toast');
+      document.getElementById('phone-toast-msg').textContent = msg;
+      document.getElementById('phone-toast-icon').textContent = icon;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function formatBRL(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function updateRoleButtonsUI(activeRole) {
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        btn.classList.remove('brand-gradient', 'text-white', 'shadow-md');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById(`role-btn-${activeRole}`);
+      if (activeBtn) {
+        activeBtn.classList.add('brand-gradient', 'text-white', 'shadow-md');
+        activeBtn.classList.remove('text-slate-300');
+      }
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      state.loginSelectedRole = role;
+      updateRoleButtonsUI(role);
+
+      if (role === 'restaurante') document.getElementById('badge-rest-alert').classList.add('hidden');
+      if (role === 'entregador') document.getElementById('badge-ent-alert').classList.add('hidden');
+
+      render();
+    }
+
+    function setClienteTab(tab) {
+      state.clienteTab = tab;
+      render();
+    }
+
+    // =========================================================================
+    // AUTENTICAÇÃO: LOGIN & CRIAÇÃO DE CONTA (RF01, RNF04)
+    // =========================================================================
+    function setAuthTab(tab) {
+      state.authTab = tab;
+      render();
+    }
+
+    function setLoginRole(role) {
+      state.loginSelectedRole = role;
+      render();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const emailInput = document.getElementById('login-email');
+      if (emailInput && emailInput.value.trim()) {
+        state.cliente.email = emailInput.value.trim();
+      }
+      state.isAuthenticated = true;
+      state.role = state.loginSelectedRole;
+      state.clienteTab = 'home';
+      updateRoleButtonsUI(state.role);
+
+      const roleNames = {
+        cliente: `${state.cliente.nome.split(' ')[0]} (${state.cliente.pontos} pts)`,
+        restaurante: 'Braseiro do Cerrado',
+        entregador: state.entregador.nome.split(' ')[0]
+      };
+      showToast(`Sessão iniciada como ${roleNames[state.role]}!`, '👋');
+      render();
+    }
+
+    function fillQuickLogin(role) {
+      state.loginSelectedRole = role;
+      const emailEl = document.getElementById('login-email');
+      if (emailEl) {
+        if (role === 'cliente') emailEl.value = 'lucas.ferreira@email.com';
+        if (role === 'restaurante') emailEl.value = 'contato@braseirocerrado.com.br';
+        if (role === 'entregador') emailEl.value = 'rafael.entregas@saborlocal.com.br';
+      }
+      render();
+      showToast(`Credenciais fictícias de ${role.toUpperCase()} preenchidas!`, '⚡');
+    }
+
+    function handleSignupSubmit(e) {
+      e.preventDefault();
+      const nome = document.getElementById('signup-nome').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const telefone = document.getElementById('signup-telefone').value.trim();
+      const endereco = document.getElementById('signup-endereco').value.trim();
+      const lgpd = document.getElementById('signup-lgpd').checked;
+
+      if (!lgpd) {
+        showToast('RNF04: Aceite os termos de privacidade e LGPD.', '🔒');
+        return;
+      }
+
+      if (nome) state.cliente.nome = nome;
+      if (email) state.cliente.email = email;
+      if (telefone) state.cliente.telefone = telefone;
+      if (endereco) {
+        state.cliente.endereco = endereco;
+        if (!state.cliente.enderecosDisponiveis.includes(endereco)) {
+          state.cliente.enderecosDisponiveis.unshift(endereco);
+        }
+      }
+
+      // Saldo inicial de 420 pontos (equivale a R$ 21,00 de desconto)
+      state.cliente.pontos = 420;
+      state.cliente.historicoPontos = [
+        { id: 2001, desc: 'Bônus de boas-vindas SaborLocal Brasília', valor: '+420 pts', tipo: 'credito', data: 'Agora' }
+      ];
+      state.isAuthenticated = true;
+      state.role = 'cliente';
+      state.clienteTab = 'home';
+      updateRoleButtonsUI('cliente');
+      showToast(`Conta criada para ${state.cliente.nome.split(' ')[0]} (+420 pts)!`, '🎉');
+      render();
+    }
+
+    function logoutToAuth() {
+      state.isAuthenticated = false;
+      state.authTab = 'login';
+      state.loginSelectedRole = state.role;
+      render();
+      showToast('Sessão encerrada. Escolha Entrar ou Criar Conta.', '🔐');
+    }
+
+    // =========================================================================
+    // AÇÕES DO CLIENTE (RF01, RF02, RF03, RF07, RF08, RF09, RN01, RN03, RN04)
+    // =========================================================================
+    function changeAddress(addr) {
+      state.cliente.endereco = addr;
+      showToast('Endereço de entrega atualizado!', '📍');
+      render();
+    }
+
+    function openRestaurantMenu(id) {
+      const rest = state.restaurants.find(r => r.id === id);
+      if (!rest.aberto) {
+        showToast('RN01: Este restaurante está fechado no momento.', '🔒');
+        return;
+      }
+      state.selectedRestaurantId = id;
+      state.clienteTab = 'menu';
+      render();
+    }
+
+    function addToCart(itemId) {
+      const rest = state.restaurants.find(r => r.id === state.selectedRestaurantId);
+      if (!rest || !rest.aberto) {
+        showToast('RN01: Restaurante fechado. Não é possível adicionar.', '⛔');
+        return;
+      }
+      const item = rest.itens.find(i => i.id === itemId);
+      if (!item || !item.disponivel) {
+        showToast('RN01: Item indisponível no cardápio.', '⚠️');
+        return;
+      }
+
+      if (state.cart.length > 0 && state.cart[0].restaurantId !== rest.id) {
+        state.cart = [];
+        showToast('Carrinho atualizado para o novo restaurante.', '🛒');
+      }
+
+      const existing = state.cart.find(c => c.itemId === item.id);
+      if (existing) {
+        existing.qtd += 1;
+      } else {
+        state.cart.push({
+          restaurantId: rest.id,
+          restaurantName: rest.nome,
+          itemId: item.id,
+          nome: item.nome,
+          preco: item.preco,
+          qtd: 1
+        });
+      }
+      showToast(`${item.nome} adicionado ao carrinho!`, '🍔');
+      render();
+    }
+
+    function updateCartQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => c.itemId === itemId);
+      if (idx === -1) return;
+      state.cart[idx].qtd += delta;
+      if (state.cart[idx].qtd <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      if (state.cart.length === 0) {
+        state.redeemPointsSelected = false;
+      }
+      render();
+    }
+
+    function toggleRedeemPoints() {
+      if (state.cliente.pontos < 200) {
+        showToast('RN04: Saldo mínimo de 200 pontos necessário.', '⚠️');
+        return;
+      }
+      state.redeemPointsSelected = !state.redeemPointsSelected;
+      showToast(
+        state.redeemPointsSelected
+          ? 'RN04: Desconto de R$ 21,00 (420 pts) aplicado!'
+          : 'Resgate de pontos removido.',
+        '🎁'
+      );
+      render();
+    }
+
+    function finalizeOrder() {
+      if (state.cart.length === 0) return;
+      const rest = state.restaurants.find(r => r.id === state.cart[0].restaurantId);
+
+      if (!rest || !rest.aberto) {
+        showToast('FE01 / RN01: Restaurante fechou antes da confirmação!', '🔒');
+        return;
+      }
+      const hasUnavailable = state.cart.some(c => {
+        const prod = rest.itens.find(i => i.id === c.itemId);
+        return !prod || !prod.disponivel;
+      });
+      if (hasUnavailable) {
+        showToast('FE01 / RN01: Um item do carrinho ficou indisponível!', '⚠️');
+        return;
+      }
+
+      const subtotal = state.cart.reduce((acc, c) => acc + c.preco * c.qtd, 0);
+      const ptsToUse = state.redeemPointsSelected ? Math.min(state.cliente.pontos, 420) : 0;
+      const desconto = state.redeemPointsSelected ? +(ptsToUse * 0.05).toFixed(2) : 0;
+      const total = Math.max(0, subtotal + rest.taxaEntrega - desconto);
+      const pontosGerados = Math.max(15, Math.round(total));
+      const orderId = state.nextOrderNumber++;
+
+      if (state.redeemPointsSelected && ptsToUse > 0) {
+        state.cliente.pontos -= ptsToUse;
+        state.cliente.historicoPontos.unshift({
+          id: Date.now(),
+          desc: `Resgate no Pedido #${orderId} (${rest.nome})`,
+          valor: `-${ptsToUse} pts`,
+          tipo: 'debito',
+          data: 'Agora'
+        });
+      }
+
+      state.activeOrder = {
+        id: orderId,
+        restaurantId: rest.id,
+        restaurantName: rest.nome,
+        clienteNome: state.cliente.nome,
+        endereco: state.cliente.endereco,
+        origemRota: `CLN 308 Bloco B (${rest.nome.split(' ')[0]})`,
+        destinoRota: state.cliente.endereco.split('-')[0].trim(),
+        itens: [...state.cart],
+        subtotal,
+        taxaEntrega: rest.taxaEntrega,
+        desconto,
+        total,
+        status: 'Pendente',
+        pontosGerados,
+        pontosCreditados: false,
+        gpsProgress: 0,
+        coordenadas: '-15.7582, -47.8894',
+        distanciaKm: '2,4 km',
+        etaMinutos: 12,
+        hora: '19:45'
+      };
+
+      state.cart = [];
+      state.redeemPointsSelected = false;
+      state.clienteTab = 'tracking';
+
+      document.getElementById('badge-rest-alert').classList.remove('hidden');
+      showToast(`Pedido #${orderId} enviado ao restaurante!`, '🚀');
+      render();
+    }
+
+    function cancelPendingOrder() {
+      if (!state.activeOrder) return;
+      if (state.activeOrder.status !== 'Pendente') {
+        showToast('RN06: Cancelamento direto permitido apenas enquanto Pendente.', '⛔');
+        return;
+      }
+      state.activeOrder.status = 'Cancelado';
+      showToast('RN06: Pedido cancelado sem crédito indevido de pontos.', '❌');
+      render();
+    }
+
+    // =========================================================================
+    // AÇÕES DO RESTAURANTE (RF04, RF05, RN01, RN02)
+    // =========================================================================
+    function toggleRestaurantOpen(restId) {
+      const rest = state.restaurants.find(r => r.id === restId);
+      rest.aberto = !rest.aberto;
+      showToast(
+        `${rest.nome} agora está ${rest.aberto ? 'ABERTO' : 'FECHADO'} (RN01).`,
+        rest.aberto ? '🟢' : '🔴'
+      );
+      render();
+    }
+
+    function toggleItemAvailability(restId, itemId) {
+      const rest = state.restaurants.find(r => r.id === restId);
+      const item = rest.itens.find(i => i.id === itemId);
+      item.disponivel = !item.disponivel;
+      showToast(`${item.nome}: ${item.disponivel ? 'Disponível' : 'Pausado'} (RF05).`, '📋');
+      render();
+    }
+
+    function restaurantAdvanceOrder(nextStatus) {
+      if (!state.activeOrder) return;
+      const cur = state.activeOrder.status;
+
+      if (nextStatus === 'Em Preparo' && cur !== 'Pendente') return;
+      if (nextStatus === 'Pronto' && cur !== 'Em Preparo') return;
+      if (nextStatus === 'Recusado' && cur !== 'Pendente') return;
+
+      state.activeOrder.status = nextStatus;
+      if (nextStatus === 'Pronto') {
+        document.getElementById('badge-ent-alert').classList.remove('hidden');
+        showToast('Pedido Pronto! Entregador notificado (RN02).', '🛵');
+      } else if (nextStatus === 'Recusado') {
+        showToast('Pedido recusado pelo restaurante.', '❌');
+      } else {
+        showToast(`Status atualizado para: ${nextStatus}`, '🍳');
+      }
+      render();
+    }
+
+    // =========================================================================
+    // AÇÕES DO ENTREGADOR (RF06, RN02, RN03, RN05)
+    // =========================================================================
+    const ROUTE_WAYPOINTS = [
+      { progress: 25, coords: '-15.7568, -47.8881', dist: '1,8 km', eta: 9 },
+      { progress: 55, coords: '-15.7541, -47.8863', dist: '1,1 km', eta: 5 },
+      { progress: 85, coords: '-15.7519, -47.8850', dist: '0,3 km', eta: 2 }
+    ];
+
+    function courierPickupOrder() {
+      if (!state.activeOrder || state.activeOrder.status !== 'Pronto') {
+        showToast('RN02: Aguarde o restaurante marcar como Pronto.', '⏳');
+        return;
+      }
+      state.activeOrder.status = 'Saiu para Entrega';
+      state.activeOrder.gpsProgress = ROUTE_WAYPOINTS[0].progress;
+      state.activeOrder.coordenadas = ROUTE_WAYPOINTS[0].coords;
+      state.activeOrder.distanciaKm = ROUTE_WAYPOINTS[0].dist;
+      state.activeOrder.etaMinutos = ROUTE_WAYPOINTS[0].eta;
+      showToast('Rota iniciada! GPS ativo em tempo real (RN05).', '🛵');
+      render();
+    }
+
+    function courierAdvanceGps() {
+      if (!state.activeOrder || state.activeOrder.status !== 'Saiu para Entrega') return;
+      const nextWp = ROUTE_WAYPOINTS.find(w => w.progress > state.activeOrder.gpsProgress) || ROUTE_WAYPOINTS[ROUTE_WAYPOINTS.length - 1];
+      state.activeOrder.gpsProgress = nextWp.progress;
+      state.activeOrder.coordenadas = nextWp.coords;
+      state.activeOrder.distanciaKm = nextWp.dist;
+      state.activeOrder.etaMinutos = nextWp.eta;
+      showToast(`GPS atualizado: ${nextWp.dist} restantes (~${nextWp.eta} min).`, '📡');
+      render();
+    }
+
+    function courierCompleteDelivery() {
+      if (!state.activeOrder || state.activeOrder.status !== 'Saiu para Entrega') return;
+      state.activeOrder.status = 'Entregue';
+      state.activeOrder.gpsProgress = 100;
+      state.activeOrder.distanciaKm = '0,0 km';
+      state.activeOrder.etaMinutos = 0;
+      state.entregador.entregasHoje += 1;
+
+      if (!state.activeOrder.pontosCreditados) {
+        state.activeOrder.pontosCreditados = true;
+        if (state.activeOrder.clienteNome === state.cliente.nome) {
+          state.cliente.pontos += state.activeOrder.pontosGerados;
+          state.cliente.historicoPontos.unshift({
+            id: Date.now(),
+            desc: `Pedido #${state.activeOrder.id} entregue (${state.activeOrder.restaurantName})`,
+            valor: `+${state.activeOrder.pontosGerados} pts`,
+            tipo: 'credito',
+            data: 'Agora'
+          });
+          state.cliente.historicoPedidos.unshift({
+            id: state.activeOrder.id,
+            restaurante: state.activeOrder.restaurantName,
+            itensResumo: state.activeOrder.itens.map(i => `${i.qtd}x ${i.nome}`).join(', '),
+            total: state.activeOrder.total,
+            status: 'Concluído',
+            pontos: state.activeOrder.pontosGerados,
+            data: 'Hoje'
+          });
+        }
+      }
+
+      showToast(`Entrega concluída! +${state.activeOrder.pontosGerados} pts creditados (RN03).`, '🎉');
+      render();
+    }
+
+    // =========================================================================
+    // ATALHOS PARA DEMONSTRAÇÃO NO SEMINÁRIO
+    // =========================================================================
+    function resetDemoState() {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE_TEMPLATE));
+      switchRole('cliente');
+      showToast('Dados fictícios restaurados (Pedido #1047 ativo)!', '↺');
+    }
+
+    function quickDemoOrder() {
+      state.isAuthenticated = true;
+      state.restaurants[0].aberto = true;
+      state.cart = [
+        { restaurantId: 1, restaurantName: 'Braseiro do Cerrado Burger & Grill', itemId: 101, nome: 'Smash Duplo Cerrado Bacon', preco: 34.90, qtd: 1 },
+        { restaurantId: 1, restaurantName: 'Braseiro do Cerrado Burger & Grill', itemId: 103, nome: 'Batata Rústica com Páprica e Alecrim', preco: 18.50, qtd: 1 },
+        { restaurantId: 1, restaurantName: 'Braseiro do Cerrado Burger & Grill', itemId: 104, nome: 'Refrigerante Lata 350ml (Zero / Normal)', preco: 6.50, qtd: 1 }
+      ];
+      state.redeemPointsSelected = state.cliente.pontos >= 200;
+      finalizeOrder();
+      switchRole('cliente');
+    }
+
+    // =========================================================================
+    // TELA INICIAL DE AUTENTICAÇÃO COM ABAS (ENTRAR / CRIAR CONTA) - RF01 / RNF04
+    // =========================================================================
+    function renderAuthScreen() {
+      document.getElementById('cliente-bottom-nav').classList.add('hidden');
+      const isLogin = state.authTab === 'login';
+
+      return `
+        <div class="flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-white via-slate-50 to-slate-100/90">
+          <div>
+            <!-- Hero Header com Degradê -->
+            <div class="rounded-3xl p-4 bg-gradient-to-br from-[#0f141e] via-[#182032] to-[#232d42] text-white shadow-lg relative overflow-hidden">
+              <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full brand-gradient opacity-25 blur-xl"></div>
+              <div class="flex items-center gap-3 relative z-10">
+                <div class="w-11 h-11 rounded-2xl brand-gradient flex items-center justify-center text-xl shadow-md shadow-[#ff5e3a]/30 shrink-0">
+                  🍽️
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[#ff9966]">RF01 • Acesso Multiplataforma</span>
+                  <h2 class="text-lg font-extrabold leading-tight">SaborLocal Brasília</h2>
+                  <p class="text-[11px] text-slate-300">Delivery direto, pontos e rastreio ao vivo</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Abas Alternáveis: Entrar | Criar Conta -->
+            <div class="mt-4 bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1 border border-slate-200">
+              <button type="button" onclick="setAuthTab('login')" class="py-2 rounded-xl text-xs font-bold transition-all ${
+                isLogin ? 'brand-gradient text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }">
+                Entrar
+              </button>
+              <button type="button" onclick="setAuthTab('signup')" class="py-2 rounded-xl text-xs font-bold transition-all ${
+                !isLogin ? 'brand-gradient text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }">
+                Criar Conta
+              </button>
+            </div>
+
+            ${isLogin ? `
+              <!-- ABA: ENTRAR -->
+              <form onsubmit="handleLoginSubmit(event)" class="mt-3.5 space-y-2.5 animate-fade-up">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-700 mb-1">E-mail de acesso</label>
+                  <input id="login-email" type="email" value="lucas.ferreira@email.com" required placeholder="lucas.ferreira@email.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a] focus:ring-2 focus:ring-[#ff5e3a]/15" />
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-semibold text-slate-700">Senha</label>
+                    <span class="text-[10px] font-semibold text-[#ff5e3a]">Esqueci a senha</span>
+                  </div>
+                  <input type="password" value="••••••••••" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a] focus:ring-2 focus:ring-[#ff5e3a]/15" />
+                </div>
+
+                <!-- Preenchimento Rápido (1 Clique) para Demonstração -->
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Preenchimento rápido (1 clique):</label>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[
+                      { id: 'cliente', icon: '📱', label: 'Cliente', sub: 'Lucas (420 pts)' },
+                      { id: 'restaurante', icon: '🍳', label: 'Restaurante', sub: 'Braseiro Grill' },
+                      { id: 'entregador', icon: '🛵', label: 'Entregador', sub: 'Rafael (CG 160)' }
+                    ].map(p => `
+                      <button type="button" onclick="fillQuickLogin('${p.id}')" class="py-1.5 px-1.5 rounded-xl border text-[10px] font-bold flex flex-col items-center gap-0.5 transition ${
+                        state.loginSelectedRole === p.id
+                          ? 'border-[#ff5e3a] bg-[#ff5e3a]/10 text-[#ff5e3a]'
+                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }">
+                        <span class="text-sm">${p.icon}</span>
+                        <span>${p.label}</span>
+                        <span class="text-[9px] font-normal opacity-80 truncate max-w-full">${p.sub}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl brand-gradient brand-gradient-hover text-white font-bold text-xs shadow-lg shadow-[#ff5e3a]/25 transition active:scale-[0.99] mt-1">
+                  Entrar no Sistema →
+                </button>
+              </form>
+            ` : `
+              <!-- ABA: CRIAR CONTA (RF01 + RNF04 LGPD) -->
+              <form onsubmit="handleSignupSubmit(event)" class="mt-3 space-y-2 animate-fade-up">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Nome completo</label>
+                  <input id="signup-nome" type="text" value="Mariana Costa Lima" required placeholder="Ex: Mariana Costa Lima" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a]" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">E-mail</label>
+                    <input id="signup-email" type="email" value="mariana.lima@email.com" required class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a]" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Telefone</label>
+                    <input id="signup-telefone" type="tel" value="(61) 99120-4488" required class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a]" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Endereço principal de entrega</label>
+                  <input id="signup-endereco" type="text" value="CLN 205, Bloco B, Sala 102 - Asa Norte, Brasília - DF" required class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a]" />
+                </div>
+
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-700 mb-0.5">Criar senha</label>
+                  <input id="signup-senha" type="password" value="SenhaSegura2026" required class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-[#ff5e3a]" />
+                </div>
+
+                <label class="flex items-start gap-2 pt-0.5 cursor-pointer select-none">
+                  <input id="signup-lgpd" type="checkbox" checked class="mt-0.5 accent-[#ff5e3a] rounded" />
+                  <span class="text-[10px] text-slate-600 leading-tight">
+                    Concordo com os Termos de Uso e Política de Privacidade conforme a <strong>LGPD (RNF04)</strong>.
+                  </span>
+                </label>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl brand-gradient brand-gradient-hover text-white font-bold text-xs shadow-lg shadow-[#ff5e3a]/25 transition active:scale-[0.99]">
+                  Criar Conta e Ganhar 420 Pontos →
+                </button>
+              </form>
+            `}
+          </div>
+
+          <!-- Rodapé discreto de fidelidade -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-2.5 text-[11px] text-slate-600 flex items-center gap-2.5 shadow-sm">
+            <span class="w-8 h-8 rounded-xl brand-gradient text-white flex items-center justify-center text-sm shrink-0">🎁</span>
+            <div>
+              <strong class="text-slate-800">Bônus de Fidelidade Ativo</strong>
+              <p class="text-[10px] text-slate-500">Acumule pontos em cada pedido local sem taxas de terceiros.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS TELAS DO CLIENTE
+    // =========================================================================
+    function renderClienteScreen() {
+      const bottomNav = document.getElementById('cliente-bottom-nav');
+      bottomNav.classList.remove('hidden');
+
+      const totalItems = state.cart.reduce((s, i) => s + i.qtd, 0);
+      const pill = document.getElementById('cart-count-pill');
+      if (totalItems > 0) {
+        pill.textContent = totalItems;
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+
+      const trackDot = document.getElementById('tracking-dot');
+      if (state.activeOrder && !['Entregue', 'Cancelado'].includes(state.activeOrder.status)) {
+        trackDot.classList.remove('hidden');
+      } else {
+        trackDot.classList.add('hidden');
+      }
+
+      ['home', 'cart', 'tracking', 'points'].forEach(t => {
+        const el = document.getElementById(`nav-cli-${t}`);
+        const isCurrent = (state.clienteTab === t) || (t === 'home' && state.clienteTab === 'menu');
+        el.className = `relative flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[11px] transition ${isCurrent ? 'text-[#ff5e3a] font-bold' : 'text-slate-500 font-medium'}`;
+      });
+
+      // 1. HOME: LISTA DE RESTAURANTES (RF02, RN01)
+      if (state.clienteTab === 'home') {
+        const filtered = state.restaurants.filter(r =>
+          r.nome.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+          r.categoria.toLowerCase().includes(state.searchQuery.toLowerCase())
+        );
+
+        return `
+          <div class="p-4 space-y-3.5">
+            <!-- Barra Superior Usuário + Sair/Trocar Conta -->
+            <div class="flex items-center justify-between px-1">
+              <div class="text-xs">
+                <span class="text-slate-500">Olá,</span>
+                <strong class="text-slate-900">${state.cliente.nome.split(' ')[0]}</strong>
+              </div>
+              <button onclick="logoutToAuth()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 transition">
+                Sair / Trocar Conta
+              </button>
+            </div>
+
+            <!-- Card Endereço & Pontos -->
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/70">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <span class="text-[10px] font-bold uppercase text-[#ff5e3a] flex items-center gap-1">📍 Entregar em</span>
+                  <select onchange="changeAddress(this.value)" class="w-full text-xs font-bold text-slate-800 bg-transparent focus:outline-none truncate mt-0.5">
+                    ${state.cliente.enderecosDisponiveis.map(a => `<option value="${a}" ${a === state.cliente.endereco ? 'selected' : ''}>${a}</option>`).join('')}
+                  </select>
+                </div>
+                <button onclick="setClienteTab('points')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#ff5e3a]/10 border border-[#ff5e3a]/25 text-[#ff5e3a] text-[11px] font-bold flex items-center gap-1">
+                  <span>⭐</span>
+                  <span>${state.cliente.pontos} pts</span>
+                </button>
+              </div>
+
+              <!-- Busca -->
+              <div class="mt-3 relative">
+                <input type="text" value="${state.searchQuery}" oninput="state.searchQuery = this.value; render();" placeholder="Buscar restaurante ou prato local..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-100 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ff5e3a]/25" />
+                <span class="absolute left-2.5 top-2 text-xs text-slate-400">🔍</span>
+              </div>
+            </div>
+
+            <!-- Banner Fidelidade com Degradê -->
+            <div onclick="setClienteTab('points')" class="cursor-pointer brand-gradient rounded-2xl p-3.5 text-white shadow-md shadow-[#ff5e3a]/20 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-full">Programa Fidelidade</span>
+                <h3 class="text-sm font-extrabold mt-1">Você tem ${state.cliente.pontos} pts (= ${formatBRL(state.cliente.pontos * 0.05)})</h3>
+                <p class="text-[11px] text-white/90">Pedido direto sem comissão de plataformas terceiras.</p>
+              </div>
+              <span class="text-3xl">🎁</span>
+            </div>
+
+            <!-- Lista de Restaurantes Locais -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Restaurantes Locais (${filtered.length})</h3>
+                <span class="text-[10px] text-slate-400">RF02 • RN01</span>
+              </div>
+              <div class="space-y-2.5">
+                ${filtered.map(r => `
+                  <div onclick="openRestaurantMenu(${r.id})" class="cursor-pointer bg-white rounded-2xl p-3 border ${r.aberto ? 'border-slate-200/70 hover:border-[#ff5e3a]/50 shadow-sm' : 'border-slate-200 opacity-75'} transition flex items-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl ${r.aberto ? 'bg-gradient-to-br from-[#0f141e] to-[#232d42]' : 'bg-slate-200'} flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                      ${r.emoji}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-1">
+                        <h4 class="text-xs font-bold text-slate-900 truncate">${r.nome}</h4>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${r.aberto ? 'bg-[#ff5e3a]/12 text-[#ff5e3a]' : 'bg-slate-200 text-slate-600'}">
+                          ${r.aberto ? '● Aberto' : '● Fechado'}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">${r.categoria} • ⭐ ${r.nota}</p>
+                      <div class="flex items-center gap-2 mt-1 text-[10px] font-medium text-slate-600">
+                        <span>⏱ ${r.tempo}</span>
+                        <span>•</span>
+                        <span>🛵 ${formatBRL(r.taxaEntrega)}</span>
+                        <span>•</span>
+                        <span class="text-slate-400">${r.horarioInfo}</span>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. CARDÁPIO DO RESTAURANTE (RF02, RF03, RN01)
+      if (state.clienteTab === 'menu') {
+        const rest = state.restaurants.find(r => r.id === state.selectedRestaurantId);
+        return `
+          <div class="flex-1 flex flex-col">
+            <div class="bg-gradient-to-br from-[#0f141e] via-[#182032] to-[#232d42] p-4 text-white">
+              <div class="flex items-center justify-between mb-2">
+                <button onclick="setClienteTab('home')" class="text-xs font-semibold bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+                  ← Voltar
+                </button>
+                <button onclick="logoutToAuth()" class="text-[10px] font-semibold bg-white/10 hover:bg-white/20 px-2 py-1 rounded-lg text-slate-200">
+                  Sair / Trocar Conta
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-base font-extrabold">${rest.nome}</h2>
+                  <p class="text-[11px] text-slate-300">${rest.categoria} • ${rest.tempo} • Entrega ${formatBRL(rest.taxaEntrega)}</p>
+                </div>
+                <span class="text-3xl">${rest.emoji}</span>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-2.5 flex-1">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-slate-700">Cardápio Disponível</h3>
+                <span class="text-[10px] text-slate-400">RF02 • RF03</span>
+              </div>
+
+              ${rest.itens.map(item => `
+                <div class="bg-white p-3 rounded-2xl border border-slate-200/70 shadow-sm flex items-center justify-between gap-2.5 ${!item.disponivel ? 'opacity-60' : ''}">
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h4 class="text-xs font-bold text-slate-900">${item.nome}</h4>
+                      ${!item.disponivel ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Esgotado</span>' : ''}
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-0.5 line-clamp-2">${item.desc}</p>
+                    <p class="text-xs font-extrabold text-[#ff5e3a] mt-1.5">${formatBRL(item.preco)}</p>
+                  </div>
+                  <div class="flex flex-col items-center gap-1.5 shrink-0">
+                    <div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-xl">${item.emoji}</div>
+                    <button onclick="addToCart(${item.id})" ${!item.disponivel ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${item.disponivel ? 'brand-gradient brand-gradient-hover text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                      + Adicionar
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+
+              ${totalItems > 0 ? `
+                <button onclick="setClienteTab('cart')" class="w-full mt-3 py-3 rounded-xl bg-[#0f141e] text-white text-xs font-bold flex items-center justify-between px-4 shadow-lg">
+                  <span>Ver Carrinho (${totalItems} ${totalItems === 1 ? 'item' : 'itens'})</span>
+                  <span class="text-[#ff9966]">${formatBRL(state.cart.reduce((s, c) => s + c.preco * c.qtd, 0))} →</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. CARRINHO & RESGATE DE PONTOS (RF03, RF08, RF09, RN04)
+      if (state.clienteTab === 'cart') {
+        if (state.cart.length === 0) {
+          return `
+            <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+              <span class="text-4xl mb-2">🛒</span>
+              <h3 class="text-sm font-bold text-slate-800">Seu carrinho está vazio</h3>
+              <p class="text-xs text-slate-500 mt-1">Escolha um restaurante local aberto e adicione itens para fazer seu pedido direto.</p>
+              <button onclick="setClienteTab('home')" class="mt-4 px-4 py-2.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-md">
+                Explorar Restaurantes
+              </button>
+            </div>
+          `;
+        }
+
+        const rest = state.restaurants.find(r => r.id === state.cart[0].restaurantId);
+        const subtotal = state.cart.reduce((s, c) => s + c.preco * c.qtd, 0);
+        const canRedeem = state.cliente.pontos >= 200;
+        const desconto = (state.redeemPointsSelected && canRedeem) ? 15.00 : 0;
+        const total = Math.max(0, subtotal + rest.taxaEntrega - desconto);
+        const ptsEst = Math.round(total * 3);
+
+        return `
+          <div class="p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">Seu Carrinho</h2>
+              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ff5e3a]/10 text-[#ff5e3a]">${rest.nome}</span>
+            </div>
+
+            <!-- Itens -->
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/70 shadow-sm space-y-2.5">
+              ${state.cart.map(c => `
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 last:border-none last:pb-0">
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-slate-800 truncate">${c.nome}</p>
+                    <p class="text-[11px] text-[#ff5e3a] font-semibold">${formatBRL(c.preco * c.qtd)}</p>
+                  </div>
+                  <div class="flex items-center gap-2 bg-slate-100 rounded-lg px-2 py-1">
+                    <button onclick="updateCartQty(${c.itemId}, -1)" class="text-xs font-bold text-slate-700 px-1">−</button>
+                    <span class="text-xs font-bold text-slate-900">${c.qtd}</span>
+                    <button onclick="updateCartQty(${c.itemId}, 1)" class="text-xs font-bold text-[#ff5e3a] px-1">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Programa de Pontos (RF08, RF09, RN04) -->
+            <div class="bg-gradient-to-br from-[#0f141e] to-[#1d2638] text-white rounded-2xl p-3.5 shadow-md">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-[#ff9966]">Programa de Fidelidade (RN04)</span>
+                  <p class="text-xs font-bold text-white mt-0.5">Seu saldo: ${state.cliente.pontos} pontos (${formatBRL(state.cliente.pontos * 0.05)})</p>
+                </div>
+                <span class="text-xl">⭐</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">
+                ${canRedeem
+                  ? `Resgate ${Math.min(state.cliente.pontos, 420)} pontos e ganhe ${formatBRL(Math.min(state.cliente.pontos, 420) * 0.05)} de desconto imediato!`
+                  : 'Acumule pelo menos 200 pontos para liberar o resgate de desconto.'}
+              </p>
+              <button onclick="toggleRedeemPoints()" class="mt-2.5 w-full py-2 rounded-xl text-xs font-bold transition ${
+                state.redeemPointsSelected
+                  ? 'brand-gradient text-white shadow'
+                  : canRedeem
+                    ? 'bg-white/10 hover:bg-white/20 border border-[#ff9966]/40 text-[#ff9966]'
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${state.redeemPointsSelected
+                  ? `✓ Desconto de ${formatBRL(Math.min(state.cliente.pontos, 420) * 0.05)} Aplicado (-${Math.min(state.cliente.pontos, 420)} pts)`
+                  : `Resgatar ${Math.min(state.cliente.pontos, 420)} pts (-${formatBRL(Math.min(state.cliente.pontos, 420) * 0.05)})`}
+              </button>
+            </div>
+
+            <!-- Resumo Financeiro -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-sm space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-500"><span>Subtotal</span><span>${formatBRL(subtotal)}</span></div>
+              <div class="flex justify-between text-slate-500"><span>Taxa de entrega local</span><span>${formatBRL(rest.taxaEntrega)}</span></div>
+              ${desconto > 0 ? `<div class="flex justify-between text-[#ff5e3a] font-semibold"><span>Desconto Fidelidade</span><span>− ${formatBRL(desconto)}</span></div>` : ''}
+              <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-100">
+                <span>Total</span>
+                <span>${formatBRL(total)}</span>
+              </div>
+              <p class="text-[10px] text-slate-600 font-medium pt-1">
+                ✨ Você ganhará <strong class="text-[#ff5e3a]">+${ptsEst} pontos</strong> após a entrega concluída (RN03).
+              </p>
+            </div>
+
+            <button onclick="finalizeOrder()" class="w-full py-3.5 rounded-xl brand-gradient brand-gradient-hover text-white font-extrabold text-xs shadow-lg shadow-[#ff5e3a]/25 transition">
+              Finalizar Pedido Direto • ${formatBRL(total)}
+            </button>
+          </div>
+        `;
+      }
+
+      // 4. ACOMPANHAMENTO EM TEMPO REAL (RF07, RN03, RN05)
+      if (state.clienteTab === 'tracking') {
+        if (!state.activeOrder) {
+          return `
+            <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+              <span class="text-4xl mb-2">🛵</span>
+              <h3 class="text-sm font-bold text-slate-800">Nenhum pedido em andamento</h3>
+              <p class="text-xs text-slate-500 mt-1">Finalize um pedido no carrinho para acompanhar o preparo e a rota GPS em tempo real.</p>
+              <button onclick="setClienteTab('home')" class="mt-4 px-4 py-2.5 rounded-xl brand-gradient text-white text-xs font-bold shadow-md">
+                Fazer Novo Pedido
+              </button>
+            </div>
+          `;
+        }
+
+        const ord = state.activeOrder;
+        const currentStepIdx = STATUS_STEPS.indexOf(ord.status);
+        const motoLeftPercent = Math.min(82, Math.max(10, ord.gpsProgress));
+
+        return `
+          <div class="p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-[#ff5e3a]">Pedido #${ord.id}</span>
+                <h2 class="text-base font-extrabold text-slate-900">${ord.restaurantName}</h2>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                ord.status === 'Entregue' ? 'bg-slate-900 text-[#ff9966]' :
+                (ord.status === 'Cancelado' || ord.status === 'Recusado') ? 'bg-slate-200 text-slate-600' :
+                'bg-[#ff5e3a]/15 text-[#ff5e3a]'
+              }">
+                ${ord.status}
+              </span>
+            </div>
+
+            <!-- Mapa Simulado em Tempo Real (RF07, RN05) -->
+            <div class="relative h-44 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner">
+              <svg class="w-full h-full" viewBox="0 0 340 160" fill="none">
+                <rect width="340" height="160" fill="#e2e8f0"/>
+                <path d="M0 40 H340 M0 115 H340 M75 0 V160 M255 0 V160" stroke="#cbd5e1" stroke-width="6"/>
+                <rect x="92" y="54" width="65" height="45" rx="8" fill="#f1f5f9"/>
+                <rect x="180" y="54" width="60" height="45" rx="8" fill="#f1f5f9"/>
+                <path d="M48 80 Q 170 25, 292 80" stroke="#94a3b8" stroke-width="4" stroke-dasharray="6 5"/>
+                ${ord.status === 'Saiu para Entrega' || ord.status === 'Entregue' ? `
+                  <path d="M48 80 Q 170 25, 292 80" stroke="#ff5e3a" stroke-width="4"/>
+                ` : ''}
+              </svg>
+
+              <!-- Barra superior de telemetria GPS -->
+              <div class="absolute top-2 left-2 right-2 flex items-center justify-between bg-[#0f141e]/90 backdrop-blur text-white text-[9px] px-2.5 py-1 rounded-lg">
+                <span>📡 GPS: ${ord.coordenadas}</span>
+                <span class="text-[#ff9966] font-bold">${ord.status === 'Entregue' ? 'Chegou ao destino' : `${ord.distanciaKm} • ~${ord.etaMinutos} min`}</span>
+              </div>
+
+              <!-- Pino Restaurante -->
+              <div class="absolute left-5 top-1/2 -translate-y-1/2 flex flex-col items-center">
+                <div class="w-8 h-8 rounded-full bg-white shadow-md border-2 border-[#0f141e] flex items-center justify-center text-sm">🏪</div>
+                <span class="text-[9px] font-bold bg-white/95 px-1.5 rounded text-slate-700 mt-0.5">CLN 308</span>
+              </div>
+
+              <!-- Moto Entregador Animada -->
+              ${(ord.status === 'Saiu para Entrega' || ord.status === 'Entregue') ? `
+                <div style="left: ${motoLeftPercent}%;" class="absolute top-11 -translate-x-1/2 transition-all duration-500 flex flex-col items-center">
+                  <div class="relative flex items-center justify-center">
+                    ${ord.status === 'Saiu para Entrega' ? '<span class="absolute w-9 h-9 rounded-full bg-[#ff5e3a]/40 gps-pulse"></span>' : ''}
+                    <div class="w-9 h-9 rounded-full brand-gradient text-white shadow-lg flex items-center justify-center text-base z-10">🛵</div>
+                  </div>
+                  <span class="text-[9px] font-bold bg-[#0f141e] text-white px-1.5 py-0.5 rounded mt-0.5 shadow">${state.entregador.nome.split(' ')[0]}</span>
+                </div>
+              ` : ''}
+
+              <!-- Pino Destino Cliente -->
+              <div class="absolute right-5 top-1/2 -translate-y-1/2 flex flex-col items-center">
+                <div class="w-8 h-8 rounded-full bg-white shadow-md border-2 border-[#ff5e3a] flex items-center justify-center text-sm">🏠</div>
+                <span class="text-[9px] font-bold bg-white/95 px-1.5 rounded text-slate-700 mt-0.5">SQN 308</span>
+              </div>
+            </div>
+
+            <!-- Timeline de Status -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold text-slate-800">Status do Pedido</h3>
+                <span class="text-[10px] text-slate-400">RF07 • RN02</span>
+              </div>
+              <div class="space-y-2">
+                ${STATUS_STEPS.map((step, idx) => {
+                  const done = currentStepIdx >= idx && currentStepIdx !== -1;
+                  const active = currentStepIdx === idx;
+                  return `
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                        done ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-400'
+                      }">
+                        ${done ? '✓' : idx + 1}
+                      </div>
+                      <span class="text-xs ${active ? 'font-extrabold text-slate-900' : done ? 'font-medium text-slate-700' : 'text-slate-400'}">
+                        ${step}
+                      </span>
+                      ${active ? '<span class="ml-auto text-[10px] font-semibold text-[#ff5e3a]">● Atual</span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Feedback de Pontos (RN03) -->
+            <div class="rounded-2xl p-3 border ${ord.pontosCreditados ? 'bg-[#0f141e] border-[#ff5e3a]/40 text-white' : 'bg-slate-100 border-slate-200 text-slate-700'} text-xs">
+              ${ord.pontosCreditados
+                ? `<strong class="text-[#ff9966]">🎉 +${ord.pontosGerados} pontos creditados!</strong> (RN03 cumprida após entrega confirmada).`
+                : `<strong>⏳ +${ord.pontosGerados} pontos previstos:</strong> serão creditados automaticamente após a entrega concluída (RN03).`
+              }
+            </div>
+
+            ${ord.status === 'Pendente' ? `
+              <div class="flex gap-2">
+                <button onclick="switchRole('restaurante')" class="flex-1 py-2.5 rounded-xl bg-[#0f141e] text-white text-xs font-bold">
+                  🍳 Abrir Painel Restaurante
+                </button>
+                <button onclick="cancelPendingOrder()" class="px-3 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">
+                  Cancelar
+                </button>
+              </div>
+            ` : ''}
+
+            ${(ord.status === 'Em Preparo' || ord.status === 'Pronto') ? `
+              <button onclick="switchRole('restaurante')" class="w-full py-2.5 rounded-xl bg-[#0f141e] text-white text-xs font-bold">
+                🍳 Avançar Preparo no Painel Restaurante →
+              </button>
+            ` : ''}
+
+            ${ord.status === 'Saiu para Entrega' ? `
+              <button onclick="switchRole('entregador')" class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-bold shadow">
+                🛵 Simular Rota no App Entregador →
+              </button>
+            ` : ''}
+
+            ${(ord.status === 'Entregue' || ord.status === 'Cancelado' || ord.status === 'Recusado') ? `
+              <button onclick="setClienteTab('home')" class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-bold">
+                Fazer Novo Pedido
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // 5. PROGRAMA DE PONTOS & HISTÓRICO DE PEDIDOS (RF08, RN03, RN04)
+      if (state.clienteTab === 'points') {
+        return `
+          <div class="p-4 space-y-3.5">
+            <div class="bg-gradient-to-br from-[#0f141e] via-[#182032] to-[#232d42] rounded-2xl p-4 text-white shadow-lg border border-slate-800">
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-[#ff5e3a]/20 text-[#ff9966] px-2.5 py-0.5 rounded-full">Fidelidade SaborLocal</span>
+              <div class="mt-2.5 flex items-baseline gap-1.5">
+                <span class="text-3xl font-extrabold brand-text-gradient">${state.cliente.pontos}</span>
+                <span class="text-xs font-semibold text-slate-300">pontos (= ${formatBRL(state.cliente.pontos * 0.05)})</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">Acumule pontos a cada pedido local concluído e troque por descontos diretos.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-sm">
+              <h3 class="text-xs font-bold text-slate-800 mb-2">Extrato de Pontos (RF08)</h3>
+              <div class="space-y-2.5">
+                ${state.cliente.historicoPontos.map(h => `
+                  <div class="flex items-center justify-between text-xs pb-2 border-b border-slate-100 last:border-none last:pb-0">
+                    <div class="min-w-0 pr-2">
+                      <p class="font-semibold text-slate-800 truncate">${h.desc}</p>
+                      <span class="text-[10px] text-slate-400">${h.data}</span>
+                    </div>
+                    <span class="font-extrabold shrink-0 ${h.tipo === 'credito' ? 'text-[#ff5e3a]' : 'text-slate-600'}">${h.valor}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 shadow-sm">
+              <h3 class="text-xs font-bold text-slate-800 mb-2">Pedidos Anteriores Concluídos</h3>
+              <div class="space-y-2.5">
+                ${state.cliente.historicoPedidos.map(p => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="flex items-center justify-between font-bold text-slate-900">
+                      <span>Pedido #${p.id} • ${p.data}</span>
+                      <span class="text-[#ff5e3a]">+${p.pontos} pts</span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-slate-700 mt-0.5">${p.restaurante}</p>
+                    <p class="text-[10px] text-slate-500 truncate">${p.itensResumo} • ${formatBRL(p.total)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO PAINEL DO RESTAURANTE (RF04, RF05, RN01, RN02)
+    // =========================================================================
+    function renderRestauranteScreen() {
+      document.getElementById('cliente-bottom-nav').classList.add('hidden');
+      const rest = state.restaurants[0];
+      const ord = state.activeOrder;
+
+      return `
+        <div class="p-4 space-y-3.5">
+          <!-- Cabeçalho do Restaurante com Degradê -->
+          <div class="bg-gradient-to-br from-[#0f141e] via-[#182032] to-[#232d42] text-white rounded-2xl p-3.5 shadow-md">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#ff9966]">Painel Lojista • CNPJ ${rest.cnpj}</span>
+                <h2 class="text-sm font-extrabold mt-0.5 truncate">${rest.nome}</h2>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleRestaurantOpen(${rest.id})" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold transition ${
+                  rest.aberto ? 'brand-gradient text-white shadow' : 'bg-slate-700 text-slate-300'
+                }">
+                  ${rest.aberto ? '● ABERTO' : '● FECHADO'}
+                </button>
+                <button onclick="logoutToAuth()" title="Sair / Trocar Conta" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-slate-200">
+                  Sair
+                </button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-300 mt-1.5">
+              Alterar o status acima bloqueia ou libera novos pedidos na Visão do Cliente imediatamente (RN01).
+            </p>
+          </div>
+
+          <!-- Fila de Pedidos Recebidos (RF04, RN02) -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">Pedidos Recebidos em Tempo Real</h3>
+              <span class="text-[10px] font-bold text-[#ff5e3a]">RN02</span>
+            </div>
+
+            ${!ord ? `
+              <div class="py-5 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                <p class="text-xs font-semibold text-slate-600">Nenhum pedido na fila agora</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Faça um pedido como Cliente para vê-lo aqui.</p>
+                <button onclick="quickDemoOrder()" class="mt-2.5 px-3 py-1.5 rounded-lg brand-gradient text-white text-[11px] font-bold shadow-sm">
+                  ⚡ Gerar Pedido Teste
+                </button>
+              </div>
+            ` : `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-slate-900">Pedido #${ord.id} • ${ord.clienteNome}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ff5e3a]/15 text-[#ff5e3a]">${ord.status}</span>
+                </div>
+                <ul class="text-[11px] text-slate-600 space-y-0.5">
+                  ${ord.itens.map(i => `<li>• ${i.qtd}x ${i.nome}</li>`).join('')}
+                </ul>
+                <div class="text-[11px] font-bold text-slate-800 pt-1 border-t border-slate-200 flex justify-between">
+                  <span>Total Líquido (Sem Comissão!):</span>
+                  <span class="text-[#ff5e3a]">${formatBRL(ord.total)}</span>
+                </div>
+
+                <!-- Botões de Fluxo Sequencial (RN02) -->
+                <div class="pt-1 flex flex-col gap-1.5">
+                  ${ord.status === 'Pendente' ? `
+                    <div class="flex gap-2">
+                      <button onclick="restaurantAdvanceOrder('Em Preparo')" class="flex-1 py-2 rounded-xl brand-gradient text-white text-xs font-bold shadow-sm">
+                        ✓ Aceitar e Iniciar Preparo
+                      </button>
+                      <button onclick="restaurantAdvanceOrder('Recusado')" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">
+                        Recusar
+                      </button>
+                    </div>
+                  ` : ''}
+
+                  ${ord.status === 'Em Preparo' ? `
+                    <button onclick="restaurantAdvanceOrder('Pronto')" class="w-full py-2.5 rounded-xl brand-gradient text-white text-xs font-extrabold shadow-sm">
+                      📦 Marcar Pronto / Liberar Entrega (RN02)
+                    </button>
+                  ` : ''}
+
+                  ${ord.status === 'Pronto' ? `
+                    <div class="text-[11px] text-center font-semibold text-slate-700 bg-slate-100 py-2 rounded-xl border border-slate-200">
+                      Aguardando retirada pelo entregador...
+                      <button onclick="switchRole('entregador')" class="underline font-bold text-[#ff5e3a] ml-1">Ir p/ Entregador →</button>
+                    </div>
+                  ` : ''}
+
+                  ${(ord.status === 'Saiu para Entrega' || ord.status === 'Entregue') ? `
+                    <div class="text-[11px] text-center font-semibold text-white bg-[#0f141e] py-2 rounded-xl">
+                      ✓ Pedido despachado (${ord.status})
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- Gestão de Cardápio (RF05) -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-slate-900">Gestão Rápida de Cardápio</h3>
+              <span class="text-[10px] font-bold text-slate-400">RF05</span>
+            </div>
+            <div class="space-y-2">
+              ${rest.itens.map(item => `
+                <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-none">
+                  <div class="min-w-0 pr-2">
+                    <p class="font-semibold text-slate-800 truncate">${item.emoji} ${item.nome}</p>
+                    <p class="text-[10px] text-slate-500">${formatBRL(item.preco)}</p>
+                  </div>
+                  <button onclick="toggleItemAvailability(${rest.id}, ${item.id})" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
+                    item.disponivel ? 'bg-[#ff5e3a]/12 text-[#ff5e3a]' : 'bg-slate-200 text-slate-600'
+                  }">
+                    ${item.disponivel ? 'Ativo' : 'Pausado'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO APP DO ENTREGADOR (RF06, RN02, RN03, RN05)
+    // =========================================================================
+    function renderEntregadorScreen() {
+      document.getElementById('cliente-bottom-nav').classList.add('hidden');
+      const ord = state.activeOrder;
+      const ent = state.entregador;
+
+      return `
+        <div class="p-4 space-y-3.5">
+          <div class="bg-gradient-to-br from-[#0f141e] via-[#182032] to-[#232d42] text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#ff9966]">App Entregador • ⭐ ${ent.nota} (${ent.entregasHoje} hoje)</span>
+              <h2 class="text-sm font-extrabold mt-0.5">${ent.nome}</h2>
+              <p class="text-[10px] text-slate-300">${ent.veiculo} • Placa <strong>${ent.placa}</strong></p>
+            </div>
+            <button onclick="logoutToAuth()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-slate-200 shrink-0">
+              Sair
+            </button>
+          </div>
+
+          ${!ord || ['Cancelado', 'Recusado'].includes(ord.status) ? `
+            <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 shadow-sm">
+              <span class="text-3xl">📍</span>
+              <h3 class="text-xs font-bold text-slate-800 mt-2">Nenhuma entrega disponível no momento</h3>
+              <p class="text-[11px] text-slate-500 mt-1">Quando um restaurante marcar um pedido como "Pronto", ele aparecerá aqui para retirada.</p>
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900">Entrega #${ord.id} • ${ord.distanciaKm}</span>
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#ff5e3a]/15 text-[#ff5e3a]">${ord.status}</span>
+              </div>
+
+              <div class="space-y-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-[#ff5e3a]">1. Retirada (Origem)</span>
+                  <p class="font-bold text-slate-800">${ord.restaurantName}</p>
+                  <p class="text-[10px] text-slate-500">${ord.origemRota}</p>
+                </div>
+                <div class="pt-1.5 border-t border-slate-200">
+                  <span class="text-[10px] font-bold uppercase text-slate-500">2. Destino do Cliente</span>
+                  <p class="font-bold text-slate-800">${ord.clienteNome}</p>
+                  <p class="text-[11px] text-slate-600">${ord.endereco}</p>
+                </div>
+              </div>
+
+              ${(ord.status === 'Pendente' || ord.status === 'Em Preparo') ? `
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-700">
+                  <strong>🔒 Bloqueado pela RN02:</strong> O restaurante ainda está preparando o pedido (${ord.status}).
+                  <button onclick="switchRole('restaurante')" class="block mt-1.5 underline font-bold text-[#ff5e3a]">Ir para Painel do Restaurante →</button>
+                </div>
+              ` : ''}
+
+              ${ord.status === 'Pronto' ? `
+                <button onclick="courierPickupOrder()" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs shadow-md">
+                  📦 Retirar Pedido e Iniciar Rota GPS (RN05)
+                </button>
+              ` : ''}
+
+              ${ord.status === 'Saiu para Entrega' ? `
+                <div class="space-y-2">
+                  <div class="bg-[#0f141e] text-white p-3 rounded-xl text-xs space-y-1.5">
+                    <div class="flex justify-between font-semibold">
+                      <span>📡 GPS Ao Vivo (${ord.coordenadas})</span>
+                      <span class="text-[#ff9966]">${ord.gpsProgress}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                      <div style="width: ${ord.gpsProgress}%" class="h-full brand-gradient transition-all duration-300"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-300">
+                      <span>Rota: CLN 308 → SQN 308</span>
+                      <span>Restante: ${ord.distanciaKm} (~${ord.etaMinutos} min)</span>
+                    </div>
+                  </div>
+
+                  <button onclick="courierAdvanceGps()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-300">
+                    🛵 Simular Avanço na Rota (CLN 308 → SQN 308)
+                  </button>
+
+                  <button onclick="courierCompleteDelivery()" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs shadow-lg">
+                    ✅ Confirmar Entrega Concluída (+${ord.pontosGerados} pts • RN03)
+                  </button>
+                </div>
+              ` : ''}
+
+              ${ord.status === 'Entregue' ? `
+                <div class="p-3 rounded-xl bg-[#0f141e] text-white text-xs space-y-1">
+                  <p class="font-extrabold text-[#ff9966]">🎉 Entrega Concluída com Sucesso!</p>
+                  <p class="text-[11px] text-slate-300">GPS encerrado (RN05) e <strong>+${ord.pontosGerados} pontos</strong> creditados (RN03).</p>
+                  <button onclick="switchRole('cliente'); setClienteTab('tracking');" class="mt-2 w-full py-2 rounded-lg brand-gradient text-white font-bold text-[11px]">
+                    Ver Resultado na Tela do Cliente →
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO DO INSPETOR LATERAL DE REQUISITOS (RF / RNF / RN)
+    // =========================================================================
+    function updateInspector() {
+      const titleEl = document.getElementById('inspector-title');
+      const badgesEl = document.getElementById('active-badges-container');
+      const detailsEl = document.getElementById('inspector-details');
+      const orderBadge = document.getElementById('global-order-badge');
+      const orderHint = document.getElementById('global-order-hint');
+
+      let title = '';
+      let badges = [];
+      let detailsHtml = '';
+
+      if (!state.isAuthenticated) {
+        if (state.authTab === 'login') {
+          title = 'Autenticação: Aba Entrar (Login)';
+          badges = [
+            { code: 'RF01', label: 'Autenticação e Gestão de Perfil', type: 'rf' },
+            { code: 'RNF01', label: 'Compatibilidade Android e iOS', type: 'rnf' },
+            { code: 'RNF04', label: 'Autenticação Segura por Token', type: 'rnf' },
+            { code: 'RNF05', label: 'Acesso Rápido e Intuitivo', type: 'rnf' }
+          ];
+          detailsHtml = `<p><strong>RF01 &amp; RNF04:</strong> Permite o acesso autenticado com e-mail e senha, oferecendo seleção direta de perfil (Cliente, Restaurante ou Entregador) para demonstração dos fluxos do sistema.</p>`;
+        } else {
+          title = 'Autenticação: Aba Criar Conta (Cadastro)';
+          badges = [
+            { code: 'RF01', label: 'Cadastro de Usuário e Endereço', type: 'rf' },
+            { code: 'RNF04', label: 'Consentimento e Conformidade LGPD', type: 'rnf' },
+            { code: 'RNF06', label: 'Integridade de Cadastro e Pontos', type: 'rnf' }
+          ];
+          detailsHtml = `<p><strong>RF01 &amp; RNF04:</strong> Registra nome completo, e-mail, telefone, endereço de entrega e senha com aceite obrigatório da LGPD, já autenticando o usuário no aplicativo.</p>`;
+        }
+      } else if (state.role === 'cliente') {
+        if (state.clienteTab === 'home') {
+          title = 'Cliente: Catálogo de Restaurantes Locais';
+          badges = [
+            { code: 'RF02', label: 'Listar Restaurantes e Cardápios', type: 'rf' },
+            { code: 'RN01', label: 'Bloqueio de Restaurante Fechado', type: 'rn' },
+            { code: 'RNF05', label: 'Usabilidade Intuitiva', type: 'rnf' }
+          ];
+          detailsHtml = `<p><strong>RN01 em ação:</strong> Tente clicar no restaurante <em>Temaki &amp; Poke Lago Norte (Fechado)</em> — o sistema impede novos pedidos enquanto o status operacional não estiver <strong>Aberto</strong>.</p>`;
+        } else if (state.clienteTab === 'menu') {
+          title = 'Cliente: Cardápio & Seleção de Itens';
+          badges = [
+            { code: 'RF02', label: 'Exibição de Preços e Disponibilidade', type: 'rf' },
+            { code: 'RF03', label: 'Montagem do Carrinho', type: 'rf' },
+            { code: 'RN01', label: 'Validação de Item Disponível', type: 'rn' }
+          ];
+          detailsHtml = `<p><strong>RF02 &amp; RN01:</strong> Itens marcados como <em>Esgotado</em> têm o botão bloqueado. No <strong>Painel do Restaurante</strong> você pode ativar/desativar itens ao vivo.</p>`;
+        } else if (state.clienteTab === 'cart') {
+          title = 'Cliente: Carrinho & Resgate de Pontos';
+          badges = [
+            { code: 'RF03', label: 'Finalizar Pedido Direto', type: 'rf' },
+            { code: 'RF08', label: 'Saldo de Fidelidade', type: 'rf' },
+            { code: 'RF09', label: 'Resgate de Pontos', type: 'rf' },
+            { code: 'RN04', label: 'Regra de Saldo Mínimo (200 pts)', type: 'rn' }
+          ];
+          detailsHtml = `<p><strong>RN04 em ação:</strong> O cliente só pode resgatar R$ 15,00 de desconto se possuir saldo igual ou superior a <strong>200 pontos</strong>, abatendo o valor antes do fechamento.</p>`;
+        } else if (state.clienteTab === 'tracking') {
+          title = 'Cliente: Rastreamento GPS em Tempo Real';
+          badges = [
+            { code: 'RF07', label: 'Mapa e Status ao Vivo', type: 'rf' },
+            { code: 'RN03', label: 'Crédito de Pontos Pós-Entrega', type: 'rn' },
+            { code: 'RN05', label: 'GPS Apenas em Rota Ativa', type: 'rn' },
+            { code: 'RNF02', label: 'Baixa Latência em Tempo Real', type: 'rnf' }
+          ];
+          detailsHtml = `<p><strong>RN03 &amp; RN05:</strong> Os pontos só são creditados após o entregador confirmar a entrega, evitando fraude por cancelamento (RN06).</p>`;
+        } else {
+          title = 'Cliente: Extrato do Programa de Pontos';
+          badges = [
+            { code: 'RF08', label: 'Saldo e Histórico de Pontos', type: 'rf' },
+            { code: 'RN03', label: 'Consolidação Pós-Entrega', type: 'rn' },
+            { code: 'RNF06', label: 'Consistência Transacional', type: 'rnf' }
+          ];
+          detailsHtml = `<p><strong>RF08:</strong> Exibe todas as entradas e resgates de pontos vinculados aos pedidos concluídos diretamente nos restaurantes locais.</p>`;
+        }
+      } else if (state.role === 'restaurante') {
+        title = 'Restaurante: Pedidos & Gestão de Cardápio';
+        badges = [
+          { code: 'RF04', label: 'Receber e Atualizar Preparo', type: 'rf' },
+          { code: 'RF05', label: 'Ativar/Pausar Itens do Cardápio', type: 'rf' },
+          { code: 'RN01', label: 'Status Aberto/Fechado', type: 'rn' },
+          { code: 'RN02', label: 'Transição Sequencial de Status', type: 'rn' }
+        ];
+        detailsHtml = `<p><strong>RN02:</strong> Um pedido não pode sair para entrega sem antes ser aceito e marcado como <strong>Pronto</strong> pelo restaurante.</p>`;
+      } else {
+        title = 'Entregador: Retirada, Rota GPS e Conclusão';
+        badges = [
+          { code: 'RF06', label: 'Entregas e Localização GPS', type: 'rf' },
+          { code: 'RN02', label: 'Retirada Apenas Após Preparo', type: 'rn' },
+          { code: 'RN03', label: 'Disparo de Pontos na Entrega', type: 'rn' },
+          { code: 'RN05', label: 'Encerramento Automático do GPS', type: 'rn' }
+        ];
+        detailsHtml = `<p><strong>RF06 &amp; RN05:</strong> Ao confirmar a entrega, o compartilhamento GPS é encerrado automaticamente e o saldo de pontos do cliente é atualizado.</p>`;
+      }
+
+      titleEl.textContent = title;
+      badgesEl.innerHTML = badges.map(b => {
+        const cls = b.type === 'rf'
+          ? 'bg-[#ff5e3a]/15 text-[#ff9966] border-[#ff5e3a]/40'
+          : b.type === 'rn'
+            ? 'bg-slate-800/90 text-slate-200 border-slate-600'
+            : 'bg-[#0b0f17] text-slate-300 border-slate-700';
+        return `<span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${cls}"><strong>${b.code}</strong>: ${b.label}</span>`;
+      }).join('');
+      detailsEl.innerHTML = detailsHtml;
+
+      // Global order status
+      if (!state.activeOrder) {
+        orderBadge.textContent = 'Nenhum pedido ativo';
+        orderBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+        orderHint.innerHTML = 'Entre ou crie uma conta e alterne entre os perfis no topo para demonstrar o ciclo completo.';
+      } else {
+        orderBadge.textContent = `Pedido #${state.activeOrder.id}: ${state.activeOrder.status}`;
+        orderBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ff5e3a]/20 text-[#ff9966] border border-[#ff5e3a]/40';
+        orderHint.innerHTML = `Restaurante: <strong>${state.activeOrder.restaurantName}</strong> • Total: <strong>${formatBRL(state.activeOrder.total)}</strong> • Pontos: <strong>${state.activeOrder.pontosCreditados ? 'Creditados ✓' : 'Aguardando entrega'}</strong>`;
+      }
+    }
+
+    function render() {
+      const screen = document.getElementById('phone-screen');
+      if (!state.isAuthenticated) {
+        screen.innerHTML = renderAuthScreen();
+      } else if (state.role === 'cliente') {
+        screen.innerHTML = renderClienteScreen();
+      } else if (state.role === 'restaurante') {
+        screen.innerHTML = renderRestauranteScreen();
+      } else {
+        screen.innerHTML = renderEntregadorScreen();
+      }
+      updateInspector();
+    }
+
+    // Inicializa
+    render();
+  </script>
+</body>
+</html>
