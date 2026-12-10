@@ -3,7 +3,7 @@
 </div>
 
 <div align="center">
-  <a href="https://j0aopfc.github.io/delivery-g13-ceub/" target="_blank">
+  <a href="https://j0aopfc.github.io/delivery-de-restaurantes/" target="_blank">
     <img src="https://img.shields.io/badge/Acessar_Protótipo-j0aopfc.github.io-ff5e3a?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Acessar Protótipo"/>
   </a>
   <a href="https://j0aopfc.github.io" target="_blank">
@@ -28,7 +28,7 @@ Protótipo interativo de alta fidelidade desenvolvido para o **Trabalho de Concl
 O projeto materializa os artefatos de especificação de um **Sistema Multiplataforma de Delivery Próprio para Restaurantes Locais**, reduzindo a dependência financeira de *marketplaces* terceiros por meio de três pilares: pedido direto sem taxas de comissão, programa de fidelidade por pontos e rastreamento de entrega em tempo real.
 
 * **Integrantes (Grupo 13):** João Pedro Fialho Campos & Daniel Amorim Carvalho
-* **Demo ao Vivo:** [j0aopfc.github.io/delivery-g13-ceub](https://j0aopfc.github.io/delivery-g13-ceub/)
+* **Demo ao Vivo:** [j0aopfc.github.io/delivery-de-restaurantes](https://j0aopfc.github.io/delivery-de-restaurantes/)
 
 ---
 
@@ -65,7 +65,7 @@ O projeto materializa os artefatos de especificação de um **Sistema Multiplata
 ## 📂 Estrutura do Repositório
 
 ```text
-delivery-g13-ceub/
+delivery-de-restaurantes/
 ├── index.html          # Protótipo interativo de alta fidelidade (Cliente, Restaurante e Entregador)
 └── README.md           # Documentação do estudo de caso e rastreabilidade (Grupo 13)
 ```
