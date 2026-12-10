@@ -28,7 +28,7 @@ Protótipo interativo de alta fidelidade desenvolvido para o **Trabalho de Concl
 O projeto materializa os artefatos de especificação de um **Sistema Multiplataforma de Delivery Próprio para Restaurantes Locais**, reduzindo a dependência financeira de *marketplaces* terceiros por meio de três pilares: pedido direto sem taxas de comissão, programa de fidelidade por pontos e rastreamento de entrega em tempo real.
 
 * **Integrantes (Grupo 13):** João Pedro Fialho Campos & Daniel Amorim Carvalho
-* **Demo ao Vivo:** [j0aopfc.github.io/delivery-de-restaurantes](https://j0aopfc.github.io/delivery-de-restaurantes/)
+* **Demo ao Vivo:** [j0aopfc.github.io/delivery-de-restaurantes]([https://j0aopfc.github.io/delivery-de-restaurantes/](https://j0aopfc.github.io/delivery-de-restaurantes-/))
 
 ---
 
